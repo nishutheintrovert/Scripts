@@ -4,32 +4,51 @@
 #	Date	: 14/11/2026
 #	Purpose	: Reinstalls app and loades it temporarily to generate directory structure in /data/data/ concurrently for adb devices
 
+# ANSI color codes
 RED='\033[0;31m'
 GREEN='\033[0;92m'
+YELLOW='\033[0;93m'
+BLUE='\033[0;34m'
+MAGENTA='\033[0;95m'
+CYAN='\033[0;96m'
+WHITE='\033[0;97m'
 RESET='\033[0m'
 
-PKG="com.wordsmobile.gunship"
-APK_PATH="/d/makeDebuggable/com.wordsmobile.gunship/debug-enabled/*.apk"
+if [ "$#" -ne 2 ]; then
+    SCRIPT_NAME="$(basename "$0")"
+    echo -e "${MAGENTA}Usage: $SCRIPT_NAME [package-name] [path-to-directory]${RESET}"
+    exit 1
+fi
 
-# Get connected devices (handling Windows \r line endings safely)
-DEVICES=$(adb devices | tr -d '\r' | awk '$2 == "device" {print $1}')
+PKG="$1"
+APK_PATH="${2%/}/*.apk"
 
-for serial in $DEVICES; do
-    (
-        echo -e "${RED}Uninstalling "$PKG" on [$serial]${RESET}"
-        adb -s "$serial" uninstall "$PKG"
-        echo -e "${RED}Installing "$PKG" on [$serial]${RESET}"
-        adb -s "$serial" install-multiple $APK_PATH
-        echo -e "${RED}Running "$PKG" on [$serial]${RESET}"
-        adb -s "$serial" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-        echo -e "${RED}Waiting 10 seconds on [$serial]${RESET}"
-        sleep 10
-        echo -e "${RED}Killing "$PKG" on  [$serial]${RESET}"
-        adb -s "$serial" shell am force-stop "$PKG"
-        echo -e "${GREEN}[$serial] Done.${RESET}"
-    ) &
+echo -e "${CYAN}Uninstalling app $PKG...${RESET}"
+adb uninstall "$PKG"
+
+sleep 1
+
+echo -e "${CYAN}Installing app $PKG...${RESET}"
+if ! adb install-multiple $APK_PATH; then
+    echo -e "${RED}Failed to install $PKG. Aborting.${RESET}"
+    exit 1
+fi
+
+sleep 1
+
+echo -e "${CYAN}Launching app $PKG...${RESET}"
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+
+SECONDS=0
+while true; do
+    printf "\r${YELLOW}Press ENTER to force-close %s... ${WHITE}[%02d:%02d]${RESET}" "$PKG" $((SECONDS / 60)) $((SECONDS % 60))
+    if read -r -s -t 1; then
+        echo ""
+        break
+    fi
 done
 
-# Wait for all device subshells to finish before exiting
-wait
-echo -e "${GREEN}Completed task on all devices!${RESET}"
+echo -e "${CYAN}Force-stopping app $PKG...${RESET}"
+adb shell am force-stop "$PKG"
+
+echo -e "${GREEN}Done!${RESET}"
