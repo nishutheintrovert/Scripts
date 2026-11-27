@@ -6,6 +6,7 @@
 '''
 
 import sys
+sys.stdout.reconfigure(encoding='utf-8')
 tree = {}
 for line in sys.stdin:
     parts = line.strip().split('/')
