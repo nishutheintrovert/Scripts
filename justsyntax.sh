@@ -6,14 +6,17 @@ exit 1 #Syntax file, do not execute
 for file in *.txt; do mv "$file" "${file%.txt}.sh"; done
 
 # ANSI color codes
-RED='\033[0;31m'
-GREEN='\033[0;92m'
-YELLOW='\033[0;93m'
-BLUE='\033[0;34m'
-MAGENTA='\033[0;95m'
-CYAN='\033[0;96m'
-WHITE='\033[0;97m'
-RESET='\033[0m'
+RED="" GREEN="" YELLOW="" BLUE="" MAGENTA="" CYAN="" WHITE="" RESET=""
+if [[ -t 1 ]]; then
+    RED=$'\033[0;31m'
+    GREEN=$'\033[0;92m'
+    YELLOW=$'\033[0;93m'
+    BLUE=$'\033[0;34m'
+    MAGENTA=$'\033[0;95m'
+    CYAN=$'\033[0;96m'
+    WHITE=$'\033[0;97m'
+    RESET=$'\033[0m'
+fi
 
 echo -e ${RESET} # Use RESET variable's data in command
 echo -e ${CYAN}Text${RESET}
@@ -234,3 +237,23 @@ ANDROID_SERIAL="2163a436" apk-extractor.sh com.wordsmobile.gunship
 
 # Shred a file
 shred -n 10 -u -z ./secret.ext
+
+# rename all files named 1-18 to 7-24
+for i in {18..1}; do mv -i "$i.txt" "$((i + 6)).txt"; done
+
+# deletes lines 1 to 11 from all text files (sed -i.bak to make backup)
+sed -i '1,11d' *.txt
+
+# Concatenate all files form 1 to 24.txt in one huge.txt file
+for i in {1..24}; do cat "$i.txt"; done >huge.txt
+
+# concatenate all files using find into one huge.txt
+find . -type f -name "*.txt" ! -name "huge.txt" | sort -V | xargs cat >huge.txt
+
+# actually python: finds out which files are merged into old-testing.log
+python3 -c '
+import glob
+big = open("old-testing.log").read()
+for f in sorted(glob.glob("[0-9]*.txt"), key=lambda x: int(x.split(".")[0])):
+    print(f, "-> MERGED" if open(f).read().strip() in big else "-> NOT merged")
+'
