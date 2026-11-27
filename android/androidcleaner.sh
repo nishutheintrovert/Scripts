@@ -1,8 +1,7 @@
-#!/usr/bin/env bash
+#!/usr/bin/env sh
 
 # CD into storage (exit immediately if storage path is inaccessible)
 cd /storage/emulated/0 || exit 1
-shopt -s nullglob dotglob
 
 # Delete target junk directories and prune them from further traversal
 find . \( -ipath "./Android/data" -o -ipath "./Android/obb" -o -ipath "./.trash-storage" \) -prune -o \
@@ -14,10 +13,14 @@ find . \( -ipath "./Android/data" -o -ipath "./Android/obb" -o -ipath "./.trash-
 
 # Bottom-up removal of empty or .nomedia-only directories
 find . \( -ipath "./Android/data" -o -ipath "./Android/obb" -o -ipath "./.trash-storage" \) -prune -o \
-    -type d ! -name '.' -print0 | sort -rz | while IFS= read -r -d '' dir; do
-    files=("$dir"/*)
-    if ((${#files[@]} == 0)) || [[ ${#files[@]} -eq 1 && ${files[0]} == "$dir/.nomedia" && ! -d ${files[0]} ]]; then
-        printf '%s\n' "$dir"
-        rm -rf "$dir"
-    fi
-done
+    -type d ! -name '.' -print0 | LC_ALL=C sort -rz | xargs -0 sh -c '
+    for dir in "$@"; do
+        other=$(find "$dir" -mindepth 1 -maxdepth 1 \( ! -name ".nomedia" -o -type d \)) || continue
+        if [ -z "$other" ]; then
+            rm -f "$dir/.nomedia"
+            if rmdir "$dir"; then
+                printf "%s\n" "$dir"
+            fi
+        fi
+    done
+' _
