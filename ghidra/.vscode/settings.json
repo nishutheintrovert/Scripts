@@ -1,0 +1,10 @@
+{
+    "python.defaultInterpreterPath": "C:\\Users\\nishi\\AppData\\Roaming\\ghidra\\ghidra_12.2_PUBLIC\\venv\\Scripts\\python.exe",
+    "code-runner.executorMap": {
+        "python": "& \"C:\\Users\\nishi\\AppData\\Roaming\\ghidra\\ghidra_12.2_PUBLIC\\venv\\Scripts\\python.exe\" -u"
+    },
+    "code-runner.runInTerminal": true,
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "none"
+    }
+}
