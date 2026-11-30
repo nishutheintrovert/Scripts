@@ -1,5 +1,9 @@
 #!/usr/bin/env sh
 
+#	Author	: Nishikant Kanunje
+#	Date	: 30/11/2026
+#	Purpose	: Deletes target junk directories, empty files, and directories containing nothing other than .nomedia.
+
 # CD into storage (exit immediately if storage path is inaccessible)
 cd /storage/emulated/0 || exit 1
 
