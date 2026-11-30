@@ -247,8 +247,11 @@ sed -i '1,11d' *.txt
 # Concatenate all files form 1 to 24.txt in one huge.txt file
 for i in {1..24}; do cat "$i.txt"; done >huge.txt
 
-# concatenate all files using find into one huge.txt
+# concatenate all txt files using find into one huge.txt
 find . -type f -name "*.txt" ! -name "huge.txt" | sort -V | xargs cat >huge.txt
+
+# concatenate all files using find into huge.txt (with header)
+find . -type f ! -name "huge.txt" ! -name "*.png" ! -name "desktop.ini" ! -path "./Henrikdev_API/*.json" ! -path '*/.*' -print0 | sort -zV | xargs -0 awk 'FNR==1 {print "\n=== " FILENAME " ******************************"} {print}' >huge.txt
 
 # actually python: finds out which files are merged into old-testing.log
 python3 -c '
