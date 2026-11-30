@@ -261,6 +261,15 @@ packages_to_remove=(
     "com.google.ar.lens"
     "com.block.juggle"
     "com.google.android.apps.youtube.music"
+    "com.soulcompany.bubbleshooter.relaxing"
+    "com.openai.chatgpt"
+    "com.preff.kb.xm"
+    "com.google.android.apps.magazines"
+    "com.google.android.apps.podcasts"
+    com.google.android.apps.chromecast.app
+    "in.mohalla.video"
+    "com.snapchat.android"
+    "com.spotify.music"
 )
 
 # Run the function on the array
