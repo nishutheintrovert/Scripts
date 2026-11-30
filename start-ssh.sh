@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Exit with error if not sourced
+if ! (return 0 2>/dev/null); then
+    printf '\033[31mError: source this script instead: . %s\033[0m\n' "$0" >&2
+    exit 1
+fi
+
 env="$HOME/.ssh/agent.env"
 
 agent_load_env() {
